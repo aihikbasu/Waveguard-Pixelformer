@@ -20,6 +20,7 @@ import torch.nn.functional as F
 from baselines.pixelcnn import MaskedConv2d
 from .cfg_gate import CrossFrequencyGate
 from .checkerboard import get_phase_mask, get_prior_context_mask
+from .early_exit import EntropyEarlyExitGate
 
 
 class _OrientationConv(nn.Module):
@@ -63,6 +64,8 @@ class SubbandHFPixelCNN(nn.Module):
         use_n4_cfg_gate: bool = True,
         use_n5_parallel: bool = True,
         num_phases: int = 2,
+        use_n6_early_exit: bool = False,
+        early_exit_threshold: float = 0.35,
     ) -> None:
         super().__init__()
         self.in_channels = in_channels
@@ -71,6 +74,13 @@ class SubbandHFPixelCNN(nn.Module):
         self.use_n4_cfg_gate = use_n4_cfg_gate
         self.use_n5_parallel = use_n5_parallel
         self.num_phases = num_phases
+        self.use_n6_early_exit = use_n6_early_exit
+        self.early_exit_gate = (
+            EntropyEarlyExitGate(hidden_channels, threshold=early_exit_threshold)
+            if use_n6_early_exit
+            else None
+        )
+        self.last_exit_ratio: float = 0.0
 
         if use_n5_parallel:
             # In checkerboard mode, causality is strictly enforced by prior_context_mask
@@ -118,11 +128,17 @@ class SubbandHFPixelCNN(nn.Module):
     def _predict_from_masked(self, x_masked: torch.Tensor, z_global: torch.Tensor) -> torch.Tensor:
         feat = self.in_conv(x_masked)
         feat = self._fuse_global(z_global, feat)
-        for blk in self.blocks:
-            if self.use_n5_parallel:
-                feat = blk(feat)
+        exit_ratios: list[float] = []
+        for idx, blk in enumerate(self.blocks):
+            if self.early_exit_gate is not None and idx == 1:
+                _, cont_mask, ratio = self.early_exit_gate(feat)
+                exit_ratios.append(ratio)
+                out_blk = blk(feat) if self.use_n5_parallel else (feat + blk(feat))
+                # Flat/low-entropy positions retain early representation; complex ones continue
+                feat = cont_mask * out_blk + (1.0 - cont_mask) * feat
             else:
-                feat = feat + blk(feat)
+                feat = blk(feat) if self.use_n5_parallel else (feat + blk(feat))
+        self.last_exit_ratio = sum(exit_ratios) / len(exit_ratios) if exit_ratios else 0.0
         return self.head(feat)
 
     def forward(self, subband_norm: torch.Tensor, z_global: torch.Tensor) -> torch.Tensor:
