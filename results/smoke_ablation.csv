@@ -1,0 +1,12 @@
+ablation,model,dataset,epoch,loss,bpd,avg_early_exit,params,device
+Row00_GatedPixelCNN_Baseline,gated_pixelcnn,synthetic,1,2.7758,4.0046,0.0,397424,cpu
+Row01_+N1_WaveletRouting,waveguard,synthetic,1,2.7872,4.0211,0.0,63728,cpu
+Row02_+N1_N2_AdaptiveScan,waveguard,synthetic,1,2.7893,4.0241,0.0,64052,cpu
+Row03_+N1_N2_N3_BBMC,waveguard,synthetic,1,2.7946,4.0317,0.0,84500,cpu
+Row04_+N1_to_N4_CFGGate,waveguard,synthetic,1,2.7917,4.0276,0.0,90932,cpu
+Row05_+N1_to_N5_Checkerboard,waveguard,synthetic,1,2.8096,4.0534,0.0,157588,cpu
+Row06_+N1_to_N6_EarlyExit,waveguard,synthetic,1,2.7969,4.035,0.0,158458,cpu
+Row07_+N1_to_N7_LinearAttn,waveguard,synthetic,1,2.7759,4.0048,0.0,158522,cpu
+Row08_+N1_to_N8_DualLoss,waveguard,synthetic,1,2.9003,4.0057,0.0,158522,cpu
+Row09_+N1_to_N9_ManifoldLoss,waveguard,synthetic,1,2.9003,4.0057,0.0,158522,cpu
+Row10_Full_N1_to_N10_INT8QAT,waveguard,synthetic,1,2.9003,4.0058,0.0,158522,cpu

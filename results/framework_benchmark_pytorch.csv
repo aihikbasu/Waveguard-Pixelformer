@@ -1,0 +1,10 @@
+framework,device,model,batch_size,params,est_size_mb,ms_per_batch,ms_per_image
+pytorch_eager,cpu,GatedPixelCNN_FP32,1,444224,1.695,12.481,12.481
+pytorch_eager,cpu,GatedPixelCNN_FP32,8,444224,1.695,64.494,8.062
+pytorch_eager,cpu,GatedPixelCNN_FP32,16,444224,1.695,163.224,10.202
+pytorch_eager,cpu,WaveGuard_Core_FP32,1,711812,2.715,19.346,19.346
+pytorch_eager,cpu,WaveGuard_Core_FP32,8,711812,2.715,87.324,10.916
+pytorch_eager,cpu,WaveGuard_Core_FP32,16,711812,2.715,153.087,9.568
+pytorch_eager,cpu,WaveGuard_Full++_QAT_INT8,1,795018,0.758,52.493,52.493
+pytorch_eager,cpu,WaveGuard_Full++_QAT_INT8,8,795018,0.758,167.907,20.988
+pytorch_eager,cpu,WaveGuard_Full++_QAT_INT8,16,795018,0.758,242.722,15.17
